@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<title>NutriTrack AI</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0c0f;--panel:#17191e;--panel2:#20232a;--text:#f4f5f7;--muted:#9ba1ad;--accent:#a3e635;--blue:#60a5fa;--pink:#fb7185;--line:#2b2f38}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(88px + env(safe-area-inset-bottom))}
+header{padding:18px 2px 14px;display:flex;justify-content:space-between;align-items:center}h1{font-size:27px;margin:0;font-weight:750}h2{font-size:18px;margin:0 0 14px}small,.muted{color:var(--muted)}.date{font-size:13px;color:var(--muted);margin-top:5px}
+main{max-width:620px;margin:auto}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:17px;margin:12px 0}.hero{background:linear-gradient(145deg,#1c2420,#17191e 65%)}.kpi{font-size:29px;font-weight:750;letter-spacing:-.7px}.unit{font-size:13px;color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:var(--panel2);padding:13px;border-radius:15px}.tile .kpi{font-size:23px}.row{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:8px 0}.bar{height:8px;background:#30343d;border-radius:20px;overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;background:var(--accent);border-radius:20px}.tabs{position:fixed;bottom:0;left:0;right:0;background:#14161beF;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(16px);z-index:5}.tabs button{background:none;border:0;color:var(--muted);font-size:12px;padding:5px 8px}.tabs button.active{color:var(--accent)}.tabs b{display:block;font-size:19px;margin-bottom:3px}button,.btn{border:0;border-radius:12px;background:var(--accent);color:#10130b;font-weight:700;padding:12px 15px;font-size:14px}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}input,select{width:100%;background:#101216;border:1px solid #343943;color:var(--text);border-radius:11px;padding:12px;font:inherit;margin:5px 0 12px}label{font-size:13px;color:var(--muted)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}.hidden{display:none!important}.accent{color:var(--accent)}.pink{color:var(--pink)}.blue{color:var(--blue)}.listitem{border-top:1px solid var(--line);padding:11px 0}.note{font-size:12px;color:var(--muted);line-height:1.45}.empty{color:var(--muted);font-size:14px;padding:10px 0}.pill{display:inline-block;background:#293321;color:var(--accent);padding:5px 9px;border-radius:20px;font-size:11px}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>NutriTrack <span class="accent">AI</span></h1><div class="date" id="today"></div></div><span class="pill">BETA · PRIVAT</span></header>
+<section id="dashboard">
+ <div class="card hero">
+  <div class="row"><div><small>Heutige Energiebilanz</small><div class="kpi" id="balance">— kcal</div></div><div class="pill">LIVE-EINGABE</div></div>
+  <div class="row"><span class="muted">Aufnahme</span><b id="intake">0 kcal</b></div><div class="bar"><span id="intakebar" style="width:0%"></span></div>
+  <div class="row"><span class="muted">Verbrauch (Ruhe + Aktivität)</span><b id="burn">— kcal</b></div>
+  <div class="note">Verbrauch nur berechenbar, wenn Ruhe- und Aktivitätsenergie für denselben Tag eingetragen sind.</div>
+ </div>
+ <div class="grid">
+  <div class="tile"><small>Protein heute</small><div class="kpi" id="protein">0 g</div><small id="proteinGoalText">Ziel 150 g</small></div>
+  <div class="tile"><small>Gewicht zuletzt</small><div class="kpi" id="weight">— kg</div><small>Letzter Eintrag</small></div>
+  <div class="tile"><small>Schritte</small><div class="kpi" id="steps">—</div><small>Apple Health manuell</small></div>
+  <div class="tile"><small>Training</small><div class="kpi" id="workouts">0</div><small>Einträge heute</small></div>
+ </div>
+ <div class="card"><h2>Heute erfassen</h2><div class="row"><button onclick="show('food')">+ Mahlzeit</button><button class="secondary" onclick="show('activity')">+ Apple Health</button><button class="secondary" onclick="show('weighttab')">+ Gewicht</button></div></div>
+ <div class="card"><h2>Letzte Einträge</h2><div id="recent" class="empty">Noch keine Einträge vorhanden.</div></div>
+</section>
+<section id="food" class="hidden">
+ <div class="card"><h2>Ernährung erfassen</h2><label>Mahlzeit</label><select id="meal"><option>Frühstück</option><option>Mittagessen</option><option>Abendessen</option><option>Snack</option></select>
+ <label>Lebensmittel / Beschreibung</label><input id="foodname" placeholder="z. B. 2 Eier und Kidneybohnen">
+ <div class="formgrid"><div><label>Kalorien (kcal)</label><input id="foodkcal" type="number" min="0" placeholder="0"></div><div><label>Protein (g)</label><input id="foodprotein" type="number" min="0" step=".1" placeholder="0"></div><div><label>Kohlenhydrate (g)</label><input id="foodcarbs" type="number" min="0" step=".1" placeholder="0"></div><div><label>Fett (g)</label><input id="foodfat" type="number" min="0" step=".1" placeholder="0"></div></div>
+ <button onclick="addFood()">Mahlzeit speichern</button><p class="note">Die Foto-KI ist in dieser ersten Offline-Version noch nicht aktiv. Nährwerte können manuell eingetragen werden.</p></div>
+ <div class="card"><h2>Heutige Mahlzeiten</h2><div id="foodlist" class="empty">Noch keine Mahlzeiten.</div></div>
+</section>
+<section id="activity" class="hidden">
+ <div class="card"><h2>Apple Health übernehmen</h2><p class="note">Trage die Werte aus deinem täglichen Screenshot ein. Bitte immer den gleichen Kalendertag verwenden.</p>
+ <label>Datum</label><input id="healthdate" type="date">
+ <div class="formgrid"><div><label>Ruheenergie (kcal)</label><input id="rest" type="number" placeholder="z. B. 2255"></div><div><label>Aktivitätsenergie (kcal)</label><input id="active" type="number" placeholder="z. B. 656"></div><div><label>Schritte</label><input id="stepinput" type="number" placeholder="z. B. 8500"></div><div><label>Strecke (km)</label><input id="distance" type="number" step=".01" placeholder="z. B. 6.2"></div></div>
+ <button onclick="saveHealth()">Apple-Health-Werte speichern</button></div>
+ <div class="card"><h2>Aktivitätsdaten</h2><div id="healthlist" class="empty">Noch keine Daten.</div></div>
+</section>
+<section id="weighttab" class="hidden">
+ <div class="card"><h2>Gewicht erfassen</h2><label>Datum</label><input id="weightdate" type="date"><label>Gewicht (kg)</label><input id="weightinput" type="number" step=".1" placeholder="z. B. 98.9"><label>Zielgewicht (kg)</label><input id="goalweight" type="number" step=".1" value="95"><button onclick="saveWeight()">Gewicht speichern</button></div>
+ <div class="card"><h2>Gewichtsverlauf</h2><div id="weightlist" class="empty">Noch keine Messungen.</div></div>
+</section>
+<section id="body" class="hidden">
+ <div class="card"><h2>InBody-Messung</h2><p class="note">Werte aus dem Studio-Bericht manuell übertragen. Später kann ein PDF-/Foto-Import ergänzt werden.</p><label>Datum</label><input id="bodydate" type="date"><div class="formgrid"><div><label>Gewicht (kg)</label><input id="bweight" type="number" step=".1"></div><div><label>Körperfett (%)</label><input id="bfat" type="number" step=".1"></div><div><label>Skelettmuskelmasse (kg)</label><input id="muscle" type="number" step=".1"></div><div><label>Viszeralfett-Level</label><input id="visceral" type="number" step=".1"></div><div><label>Körperwasser (%)</label><input id="water" type="number" step=".1"></div><div><label>Grundumsatz (kcal)</label><input id="bmr" type="number"></div></div><button onclick="saveBody()">InBody speichern</button></div>
+ <div class="card"><h2>Messhistorie</h2><div id="bodylist" class="empty">Noch keine InBody-Messungen.</div></div>
+</section>
+<section id="training" class="hidden">
+ <div class="card"><h2>Hevy-Workouts importieren</h2><p class="note">Wähle die von Hevy exportierte CSV-Datei. Der Import wird lokal im Browser verarbeitet. Die Spalten können je nach Hevy-Export variieren; die Rohdaten bleiben in der Datei.</p><input id="csvfile" type="file" accept=".csv,text/csv"><button onclick="importCSV()">CSV importieren</button><div id="csvstatus" class="note"></div></div>
+ <div class="card"><h2>Trainingseinträge</h2><div id="traininglist" class="empty">Noch keine Trainingsdaten.</div></div>
+</section>
+<section id="reports" class="hidden">
+ <div class="card"><h2>Auswertung</h2><div id="report" class="empty">Erfasse Ernährung und Apple-Health-Werte, um deine Bilanz zu sehen.</div></div>
+ <div class="card"><h2>Daten sichern</h2><button onclick="exportData()">Daten als JSON exportieren</button><p class="note">Die Daten liegen zunächst nur im lokalen Speicher dieses Browsers. Exportiere regelmäßig eine Sicherung. Browserdaten löschen kann Einträge entfernen.</p></div>
+</section>
+</main>
+<nav class="tabs">
+<button class="active" data-page="dashboard" onclick="show('dashboard')"><b>⌂</b>Start</button>
+<button data-page="food" onclick="show('food')"><b>＋</b>Ernährung</button>
+<button data-page="weighttab" onclick="show('weighttab')"><b>↗</b>Gewicht</button>
+<button data-page="body" onclick="show('body')"><b>◉</b>InBody</button>
+<button data-page="training" onclick="show('training')"><b>▤</b>Training</button>
+<button data-page="reports" onclick="show('reports')"><b>▥</b>Verlauf</button>
+</nav>
+<script>
+const KEY='nutritrack_ai_v1';let db=JSON.parse(localStorage.getItem(KEY)||'{"foods":[],"health":[],"weights":[],"body":[],"training":[]}');
+const today=()=>new Date().toISOString().slice(0,10);document.getElementById('today').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+['healthdate','weightdate','bodydate'].forEach(x=>document.getElementById(x).value=today());
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function n(id){return Number(document.getElementById(id).value)||0}
+function show(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));render()}
+function addFood(){let name=document.getElementById('foodname').value.trim();if(!name||!n('foodkcal'))return alert('Bitte Lebensmittel und Kalorien eintragen.');db.foods.push({date:today(),meal:document.getElementById('meal').value,name,kcal:n('foodkcal'),protein:n('foodprotein'),carbs:n('foodcarbs'),fat:n('foodfat')});['foodname','foodkcal','foodprotein','foodcarbs','foodfat'].forEach(x=>document.getElementById(x).value='');save()}
+function saveHealth(){let date=document.getElementById('healthdate').value;if(!date)return;db.health=db.health.filter(x=>x.date!==date);db.health.push({date,rest:n('rest'),active:n('active'),steps:n('stepinput'),distance:n('distance')});save()}
+function saveWeight(){if(!n('weightinput'))return alert('Bitte Gewicht eintragen.');db.weights.push({date:document.getElementById('weightdate').value,kg:n('weightinput'),goal:n('goalweight')});save()}
+function saveBody(){db.body.push({date:document.getElementById('bodydate').value,weight:n('bweight'),fat:n('bfat'),muscle:n('muscle'),visceral:n('visceral'),water:n('water'),bmr:n('bmr')});save()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){let d=today(),foods=db.foods.filter(x=>x.date===d),k=foods.reduce((a,x)=>a+x.kcal,0),p=foods.reduce((a,x)=>a+x.protein,0),h=db.health.find(x=>x.date===d),burn=h&&h.rest+h.active;document.getElementById('intake').textContent=k+' kcal';document.getElementById('protein').textContent=Math.round(p)+' g';document.getElementById('burn').textContent=burn?burn+' kcal':'— kcal';document.getElementById('balance').textContent=burn?(k-burn>0?'+':'')+(k-burn)+' kcal':'— kcal';document.getElementById('intakebar').style.width=Math.min(100,k/2200*100)+'%';document.getElementById('steps').textContent=h?h.steps.toLocaleString('de-DE'):'—';let w=db.weights.slice(-1)[0];document.getElementById('weight').textContent=w?w.kg+' kg':'— kg';document.getElementById('workouts').textContent=db.training.filter(x=>x.date===d).length;
+document.getElementById('foodlist').innerHTML=foods.length?foods.map(x=>`<div class="listitem"><b>${esc(x.name)}</b><div class="muted">${esc(x.meal)} · ${x.kcal} kcal · ${x.protein} g Protein</div></div>`).join(''):'Noch keine Mahlzeiten.';
+document.getElementById('recent').innerHTML=[...db.foods.slice(-3).reverse().map(x=>`${esc(x.name)} · ${x.kcal} kcal`),...db.weights.slice(-1).map(x=>`Gewicht: ${x.kg} kg`)].join('<div class="listitem">')||'Noch keine Einträge vorhanden.';
+document.getElementById('healthlist').innerHTML=db.health.slice().reverse().map(x=>`<div class="listitem"><b>${x.date}</b><div>${x.rest} Ruhe + ${x.active} Aktivität = <b>${x.rest+x.active} kcal</b><br>${x.steps} Schritte · ${x.distance} km</div></div>`).join('')||'Noch keine Daten.';
+document.getElementById('weightlist').innerHTML=db.weights.slice().reverse().map(x=>`<div class="listitem">${x.date} · <b>${x.kg} kg</b> · Ziel ${x.goal} kg</div>`).join('')||'Noch keine Messungen.';
+document.getElementById('bodylist').innerHTML=db.body.slice().reverse().map(x=>`<div class="listitem"><b>${x.date}</b><div>${x.weight||'—'} kg · Körperfett ${x.fat||'—'} % · Muskel ${x.muscle||'—'} kg · BMR ${x.bmr||'—'} kcal</div></div>`).join('')||'Noch keine InBody-Messungen.';
+document.getElementById('traininglist').innerHTML=db.training.slice(-30).reverse().map(x=>`<div class="listitem"><b>${esc(x.title||'Workout')}</b><div class="muted">${esc(x.date||'Datum unbekannt')}</div></div>`).join('')||'Noch keine Trainingsdaten.';
+document.getElementById('report').innerHTML=`<div class="row"><span>Erfasste Mahlzeiten</span><b>${db.foods.length}</b></div><div class="row"><span>Apple-Health-Tage</span><b>${db.health.length}</b></div><div class="row"><span>Gewichtsmessungen</span><b>${db.weights.length}</b></div><div class="row"><span>InBody-Messungen</span><b>${db.body.length}</b></div><div class="row"><span>Trainingszeilen</span><b>${db.training.length}</b></div>`}
+function importCSV(){let f=document.getElementById('csvfile').files[0];if(!f)return alert('Bitte zuerst eine CSV-Datei auswählen.');let r=new FileReader();r.onload=()=>{let lines=String(r.result).split(/\r?\n/).filter(Boolean),head=(lines.shift()||'').split(/[;,]/);let di=head.findIndex(x=>/date|datum/i.test(x)),ti=head.findIndex(x=>/title|workout|name|exercise|übung/i.test(x));let rows=lines.map(line=>{let c=line.split(/[;,]/);return{date:di>=0?c[di]:'',title:ti>=0?c[ti]:c.slice(0,3).join(' · ')}});db.training.push(...rows);save();document.getElementById('csvstatus').textContent=rows.length+' CSV-Zeilen importiert. Bitte Einträge prüfen.'};r.readAsText(f)}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nutritrack-sicherung.json';a.click();URL.revokeObjectURL(a.href)}
+render();
+</script>
+</body></html>
